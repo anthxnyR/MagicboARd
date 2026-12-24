@@ -10,7 +10,7 @@ MagicboARd es un entorno interactivo diseñado para fomentar habilidades cogniti
 
 > **Estado:** la librería está probada con el simulador, pero **todavía no con un Kinect**.
 >
-> Los siete juegos ya la usan. `main.py`, `calibrate_area.py`, `rgb_display.py` y `requirements.txt` son la versión original de la tesis.
+> La versión original de la tesis se conserva en el [commit 1c2b541](https://github.com/anthxnyR/MagicboARd/tree/1c2b541).
 
 ```bash
 python -m venv .venv
@@ -101,7 +101,7 @@ python -m pytest
 
 ---
 
-## **Instrucciones para el Desarrollo**
+## **Preparar la mesa real**
 
 ### **1. Instalación de Kinect SDK para Windows**
 
@@ -120,35 +120,17 @@ python -m pytest
    - Abre la herramienta **Kinect Studio** incluida en el SDK.
    - Comprueba que el sensor Kinect detecte el entorno físico y registre los datos de la cámara RGB y de profundidad.
 
-5. **Configurar el Entorno de Desarrollo**
-   - Asegúrate de que tu entorno de desarrollo esté configurado para trabajar con Kinect. Puedes utilizar lenguajes como Python o C#, asegurándote de que las bibliotecas necesarias estén instaladas.
+5. **Instalar OpenNI2**
+   - La librería lee el Kinect a través de OpenNI2. Por defecto lo busca en `C:/Program Files/OpenNI2/Redist`.
 
-### **2. Instalación de Dependencias de Software**
-
-- Instala las bibliotecas requeridas para el entorno interactivo:
-  ```bash
-  pip install -r requirements.txt
-  ```
-
-### **3. Configuración del Hardware**
+### **2. Configuración del Hardware**
 
 - Configura el videobeam para que proyecte sobre la mesa interactiva.
 - Ajusta la posición del Kinect en un soporte estable a una altura de aproximadamente 2.4 metros, asegurándote de que enfoque toda el área de trabajo.
 
-### **4. Ejecución del Entorno**
+### **3. Calibración y uso**
 
-1. Clona este repositorio:
-   ```bash
-   git clone https://github.com/anthxnyR/MagicboARd
-   cd MagicboARd
-   ```
-
-2. Ejecuta el programa principal:
-   ```bash
-   python main.py
-   ```
-
-3. Sigue las instrucciones en pantalla para seleccionar los juegos y ajustar las configuraciones del entorno interactivo.
+Sigue los pasos de [Mesa real](#mesa-real).
 
 ---
 
