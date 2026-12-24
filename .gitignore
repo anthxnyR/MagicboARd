@@ -1,1 +1,13 @@
 rgb_display.py
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Datos locales: calibración de cada mesa, grabaciones y dibujos de los niños
+config/mesa.json
+config/mesa.npy
+*.npz
+avatars/
