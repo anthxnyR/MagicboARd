@@ -4,6 +4,103 @@ MagicboARd es un entorno interactivo diseñado para fomentar habilidades cogniti
 
 ---
 
+## **Librería `magicboard`**
+
+`magicboard` separa lo común de la mesa (cámara, calibración, toques, piezas, proyección y sonido) de las reglas de cada juego. Requiere Python 3.10 o superior.
+
+> **Estado:** la librería está probada con el simulador, pero **todavía no con un Kinect**.
+>
+> Los siete juegos ya la usan. `main.py`, `calibrate_area.py`, `rgb_display.py` y `requirements.txt` son la versión original de la tesis.
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e ".[dev]"
+python -m games --sim
+```
+
+Se abre el menú; toca un juego para entrar y pulsa `q` para volver. También puedes abrir uno solo, por ejemplo `python games/piano.py --sim`.
+
+`--sim` usa una mesa simulada, sin Kinect ni proyector:
+
+| Control | Acción |
+|---|---|
+| Clic izquierdo | Tocar la mesa |
+| Clic derecho | Levantar y mover una pieza |
+| Rueda pulsada | Apoyar una mano |
+| `x` | Quitar o devolver las piezas |
+| `q` o Esc | Salir |
+
+| Juego | Archivo | Cómo se usa |
+|---|---|---|
+| Piano | `piano.py` | `c` captura las piezas; retíralas y pulsa `r` para tocar |
+| La Vieja | `la_vieja.py` | Coloca piezas en el tablero, por turnos |
+| Memoria | `memoria.py` | `c` reparte; levanta dos piezas para buscar parejas |
+| Clasificación | `clasificacion.py` | Elige las opciones tocando; `v` verifica y `h` oculta los óvalos |
+| Manos | `manos.py` | Toca un color y pinta |
+| Avatares | `avatares.py` | Elige un dibujo y coloréalo; `s` lo guarda, con el nombre y el grupo escritos en la consola |
+| Simón Dice | `simon.py` | Elige dos avatares del mismo grupo; cada jugador usa su lado |
+
+### Crea tu primer juego
+
+```python
+from magicboard import Board, Game
+
+class Huellas(Game):
+    def on_start(self):
+        self.puntos = []
+
+    def on_touch_down(self, touch):
+        self.puntos.append((touch.x, touch.y))
+
+    def draw(self, canvas):
+        for punto in self.puntos:
+            canvas.circle(punto, 20, (0, 255, 255))
+
+Board.simulated().run(Huellas())
+```
+
+Para usar la mesa real, cambia la última línea por `Board.from_config("config/mesa.json").run(Huellas())`.
+
+| Método de `Game` | Cuándo se llama |
+|---|---|
+| `on_start`, `on_stop` | Al empezar y al terminar |
+| `on_touch_down`, `on_touch_move`, `on_touch_up` | Durante un toque; `touch.id` no cambia mientras dura |
+| `on_piece_placed`, `on_piece_removed` | Al poner o retirar piezas, si `track_pieces = True`; llegan cuando la mesa queda quieta y sin manos |
+| `on_key` | Al pulsar una tecla |
+| `update(dt)`, `draw(canvas)` | En cada frame; el lienzo llega limpio |
+
+Desde un juego, `self.board` ofrece `detect_shapes()`, `play(archivo)`, `area`, `is_calm`, `hand_near(punto)` y `quit()`. Todas las coordenadas están en píxeles del proyector y los colores en BGR.
+
+### Mesa real
+
+Con el SDK de Kinect y OpenNI2 instalados, y la mesa vacía:
+
+```bash
+pip install -e ".[kinect]"
+python -m magicboard calibrate
+python -m games --config config/mesa.json
+```
+
+- Si el proyector no empieza en X = 1920, usa `calibrate --screen-x` y `ProjectorDisplay(position=(x, 0))`.
+- Si OpenNI2 está en otra carpeta, indícala en la variable `OPENNI2_REDIST64`.
+- La calibración antigua de `config/` también funciona, mientras la mesa no se haya movido.
+- Si hay toques fantasma o no se detectan, ajusta `TouchConfig(offset_mm=..., band_mm=...)`, en la mesa (`Board(touch=...)`) o en un juego (`touch_config`).
+- Si las piezas miden más de 4 cm de alto, sube `SceneConfig(max_piece_mm=...)`: lo que supera esa altura se toma por una mano.
+- No proyectes un dibujo relleno del mismo color que la pieza que esperas en ese lugar: se descarta como luz proyectada. Si es inevitable, apágalo mientras `hand_near(punto)` sea verdadero, como hace Memoria.
+- Los rangos de color parten de los juegos originales: un rojo puro (tono 0) cuenta como naranja. Ajústalos con `ShapeConfig(colors=...)`.
+- `python -m magicboard record toma.npz` graba la cámara para probar después con `RecordedSource`.
+
+Para agregar tu juego al menú, inclúyelo en `GAMES`, dentro de `games/menu.py`.
+
+### Pruebas
+
+```bash
+python -m pytest
+```
+
+---
+
 ## **Instrucciones para el Desarrollo**
 
 ### **1. Instalación de Kinect SDK para Windows**
